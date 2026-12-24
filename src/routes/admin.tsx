@@ -97,7 +97,23 @@ function AdminPage() {
   const [items, setItems] = useState<CatalogItemRow[]>([]);
   const [transactions, setTransactions] = useState<TransactionRow[]>([]);
   const [admins, setAdmins] = useState<AdminMember[]>([]);
+  const [activeTab, setActiveTab] = useState<AdminSection>("suppliers");
+  const [categories, setCategories] = useState<CategoryRow[]>([]);
+  const [units, setUnits] = useState<UnitRow[]>([]);
 
+  // Category form
+  const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
+  const [categoryName, setCategoryName] = useState("");
+  const [categoryDescription, setCategoryDescription] = useState("");
+  const [categoryActive, setCategoryActive] = useState(true);
+
+  // Unit form
+  const [editingUnitId, setEditingUnitId] = useState<string | null>(null);
+  const [unitName, setUnitName] = useState("");
+  const [unitSymbol, setUnitSymbol] = useState("");
+  const [unitActive, setUnitActive] = useState(true);
+
+  
   // Supplier form
   const [editingSupplierId, setEditingSupplierId] = useState<string | null>(null);
   const [supplierName, setSupplierName] = useState("");
