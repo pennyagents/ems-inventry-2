@@ -18,15 +18,6 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-
-
 import { Input } from "@/components/ui/input";
 import { supplierDirectoryQueryOptions } from "@/lib/supplier-queries";
 import { getStockStatus } from "@/lib/inventory";
@@ -58,8 +49,7 @@ export const Route = createFileRoute("/")({
 function SupplierDirectory() {
   const { data: suppliers } = useSuspenseQuery(supplierDirectoryQueryOptions());
   const [search, setSearch] = useState("");
- const [expandedId, setExpandedId] = useState<string | null>(null);
-const [selectedGradient, setSelectedGradient] = useState<string>(CARD_GRADIENTS[0]);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
 
   const searchTerm = search.trim().toLocaleLowerCase();
@@ -157,18 +147,6 @@ const [selectedGradient, setSelectedGradient] = useState<string>(CARD_GRADIENTS[
 </div>
 
       )}
-
-  <Dialog
-  open={selectedSupplier !== null}
-  onOpenChange={(open) => !open && setSelectedSupplier(null)}
->
-  <DialogContent className="max-h-[85vh] w-full max-w-2xl overflow-y-auto p-0">
-    {selectedSupplier ? (
-      <SupplierDetails supplier={selectedSupplier} gradient={selectedGradient} />
-    ) : null}
-  </DialogContent>
-</Dialog>
-
 
     </main>
   );
