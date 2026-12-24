@@ -54,7 +54,8 @@ export const Route = createFileRoute("/")({
 function SupplierDirectory() {
   const { data: suppliers } = useSuspenseQuery(supplierDirectoryQueryOptions());
   const [search, setSearch] = useState("");
-  const [selectedSupplier, setSelectedSupplier] = useState<PublicSupplier | null>(null);
+ const [expandedId, setExpandedId] = useState<string | null>(null);
+
   const [selectedGradient, setSelectedGradient] = useState<string>(CARD_GRADIENTS[0]);
 
   const searchTerm = search.trim().toLocaleLowerCase();
