@@ -26,6 +26,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+
 import { Input } from "@/components/ui/input";
 import { supplierDirectoryQueryOptions } from "@/lib/supplier-queries";
 import { getStockStatus } from "@/lib/inventory";
@@ -157,7 +158,7 @@ const [selectedGradient, setSelectedGradient] = useState<string>(CARD_GRADIENTS[
 
       )}
 
-      <Dialog
+  <Dialog
   open={selectedSupplier !== null}
   onOpenChange={(open) => !open && setSelectedSupplier(null)}
 >
@@ -167,6 +168,7 @@ const [selectedGradient, setSelectedGradient] = useState<string>(CARD_GRADIENTS[
     ) : null}
   </DialogContent>
 </Dialog>
+
 
     </main>
   );
