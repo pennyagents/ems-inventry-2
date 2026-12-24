@@ -191,12 +191,52 @@ function SummaryTile({
 function SupplierCard({
   supplier,
   gradient,
-  onOpen,
+  expanded,
+  onToggle,
 }: {
   supplier: PublicSupplier;
   gradient: string;
-  onOpen: () => void;
+  expanded: boolean;
+  onToggle: () => void;
 }) {
+  return (
+    <div className="overflow-hidden rounded-xl border bg-card shadow-sm transition-shadow hover:shadow-md">
+      <div className={`h-1.5 w-full bg-gradient-to-r ${gradient}`} />
+      <Button
+        aria-expanded={expanded}
+        aria-label={`${expanded ? "Collapse" : "Expand"} ${supplier.name} details`}
+        className="flex h-auto w-full items-center justify-between gap-3 rounded-none p-4 text-left hover:bg-muted/40"
+        onClick={onToggle}
+        type="button"
+        variant="ghost"
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <span
+            className={`flex size-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${gradient} text-primary-foreground shadow-sm`}
+          >
+            <Building2 className="size-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="truncate text-base font-semibold text-card-foreground">{supplier.name}</h2>
+            <p className="truncate text-sm text-muted-foreground">
+              {supplier.category || "General supplier"}
+            </p>
+          </div>
+        </div>
+        <ChevronDown
+          className={`size-4 shrink-0 text-muted-foreground transition-transform ${
+            expanded ? "rotate-180" : ""
+          }`}
+          aria-hidden="true"
+        />
+      </Button>
+
+      {expanded ? <SupplierDetails supplier={supplier} /> : null}
+    </div>
+  );
+}
+
+function SupplierDetails({ supplier }: { supplier: PublicSupplier }) {
   const productCount = supplier.items.filter((item) => item.item_type === "product").length;
   const serviceCount = supplier.items.filter((item) => item.item_type === "service").length;
   const lowStockCount = supplier.items.filter((item) => {
@@ -205,90 +245,30 @@ function SupplierCard({
   }).length;
 
   return (
-    <Button
-      aria-label={`Open ${supplier.name} supplier details`}
-      className="group flex h-full min-h-56 w-full flex-col items-stretch justify-between overflow-hidden rounded-xl border bg-card p-0 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-card hover:shadow-lg"
-      onClick={onOpen}
-      type="button"
-      variant="ghost"
-    >
-      <div className={`h-2 w-full bg-gradient-to-r ${gradient}`} />
-      <div className="flex flex-1 flex-col justify-between p-5">
-        <div className="flex items-start gap-3">
-          <span
-            className={`flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${gradient} text-primary-foreground shadow-sm`}
+    <div className="border-t px-4 py-4">
+      <div className="grid grid-cols-3 gap-2 rounded-lg bg-muted/50 p-3 text-left">
+        <div>
+          <p className="text-base font-bold tabular-nums text-foreground">{productCount}</p>
+          <p className="text-xs text-muted-foreground">Products</p>
+        </div>
+        <div>
+          <p className="text-base font-bold tabular-nums text-foreground">{serviceCount}</p>
+          <p className="text-xs text-muted-foreground">Services</p>
+        </div>
+        <div>
+          <p
+            className={`text-base font-bold tabular-nums ${
+              lowStockCount > 0 ? "text-status-warning" : "text-status-good"
+            }`}
           >
-            <Building2 className="size-5" aria-hidden="true" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h2 className="truncate text-base font-semibold text-card-foreground">{supplier.name}</h2>
-            <p className="mt-1 truncate text-sm text-muted-foreground">
-              {supplier.category || "General supplier"}
-            </p>
-          </div>
-          <ChevronRight
-            className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1"
-            aria-hidden="true"
-          />
-        </div>
-
-        <div className="mt-5 grid grid-cols-3 gap-2 rounded-lg bg-muted/50 p-3 text-left">
-          <div>
-            <p className="text-lg font-bold tabular-nums text-foreground">{productCount}</p>
-            <p className="text-xs text-muted-foreground">Products</p>
-          </div>
-          <div>
-            <p className="text-lg font-bold tabular-nums text-foreground">{serviceCount}</p>
-            <p className="text-xs text-muted-foreground">Services</p>
-          </div>
-          <div>
-            <p
-              className={`text-lg font-bold tabular-nums ${
-                lowStockCount > 0 ? "text-status-warning" : "text-status-good"
-              }`}
-            >
-              {lowStockCount}
-            </p>
-            <p className="text-xs text-muted-foreground">Low stock</p>
-          </div>
-        </div>
-
-        <div className="mt-4 flex min-w-0 items-center gap-2 border-t pt-3 text-xs text-muted-foreground">
-          <span className="truncate">
-            {supplier.email || supplier.phone || supplier.website || "Supplier details"}
-          </span>
-          <span className="ml-auto shrink-0 font-medium text-primary">Open modal</span>
+            {lowStockCount}
+          </p>
+          <p className="text-xs text-muted-foreground">Low stock</p>
         </div>
       </div>
-    </Button>
-  );
-}
 
-function SupplierDetails({
-  supplier,
-  gradient,
-}: {
-  supplier: PublicSupplier;
-  gradient: string;
-}) {
-  const productCount = supplier.items.filter((item) => item.item_type === "product").length;
-  const serviceCount = supplier.items.filter((item) => item.item_type === "service").length;
-
-  return (
-    <>
-      <div className={`bg-gradient-to-br ${gradient} px-6 py-7 pr-12 text-primary-foreground`}>
-        <DialogHeader className="text-left">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] opacity-85">
-            Supplier profile
-          </p>
-          <DialogTitle className="mt-1 text-2xl text-primary-foreground">
-            {supplier.name}
-          </DialogTitle>
-          <DialogDescription className="text-primary-foreground/85">
-            {supplier.category || "General supplier"}
-          </DialogDescription>
-        </DialogHeader>
-        <div className="mt-4 flex flex-wrap gap-3 text-sm">
+      {(supplier.email || supplier.phone || supplier.address || supplier.website) ? (
+        <div className="mt-4 flex flex-wrap gap-3 text-sm text-muted-foreground">
           {supplier.email ? (
             <ContactLink href={`mailto:${supplier.email}`} icon={<Mail />} label={supplier.email} />
           ) : null}
@@ -296,80 +276,52 @@ function SupplierDetails({
             <ContactLink href={`tel:${supplier.phone}`} icon={<Phone />} label={supplier.phone} />
           ) : null}
           {supplier.address ? (
-            <span className="inline-flex items-center gap-1.5 opacity-90">
+            <span className="inline-flex items-center gap-1.5">
               <MapPin className="size-4" aria-hidden="true" />
               {supplier.address}
             </span>
           ) : null}
-        </div>
-        {supplier.description ? (
-          <p className="mt-3 max-w-xl text-sm leading-6 opacity-90">{supplier.description}</p>
-        ) : null}
-      </div>
-
-      <div className="px-6 py-6">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <h3 className="text-lg font-semibold text-foreground">Products & services</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {productCount} products <span aria-hidden="true">·</span> {serviceCount} services
-            </p>
-          </div>
           {supplier.website ? (
             <a
-              className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+              className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
               href={supplier.website.startsWith("http") ? supplier.website : `https://${supplier.website}`}
               target="_blank"
               rel="noreferrer"
             >
-              Website <ChevronRight className="size-4" aria-hidden="true" />
+              Website <ChevronRight className="size-3.5" aria-hidden="true" />
             </a>
           ) : null}
         </div>
+      ) : null}
 
+      {supplier.description ? (
+        <p className="mt-3 text-sm leading-6 text-muted-foreground">{supplier.description}</p>
+      ) : null}
+
+      <div className="mt-4">
+        <h3 className="text-sm font-semibold text-foreground">Products & services</h3>
         {supplier.items.length === 0 ? (
-          <p className="mt-6 py-8 text-center text-sm text-muted-foreground">
-            No active catalog items.
-          </p>
+          <p className="mt-2 text-sm text-muted-foreground">No active catalog items.</p>
         ) : (
-          <div className="mt-4 divide-y rounded-xl border">
+          <div className="mt-2 divide-y rounded-lg border">
             {supplier.items.map((item) => {
               const status = getStockStatus(item);
               return (
-                <div
-                  key={item.id}
-                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto_auto]"
-                >
+                <div key={item.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-medium text-foreground">{item.name}</p>
-                      <Badge variant="outline" className="font-normal">
-                        {item.item_type === "product" ? "Product" : "Service"}
-                      </Badge>
-                    </div>
-                    <p className="mt-1 truncate text-xs text-muted-foreground">
-                      {[item.sku ? `SKU ${item.sku}` : null, item.category, item.description]
+                    <p className="truncate text-sm font-medium text-foreground">{item.name}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {[item.sku ? `SKU ${item.sku}` : null, item.category]
                         .filter(Boolean)
-                        .join(" · ") || "Catalog item"}
+                        .join(" · ") || (item.item_type === "product" ? "Product" : "Service")}
                     </p>
                   </div>
-                  {item.item_type === "product" ? (
-                    <div className="text-right">
-                      <p className="font-semibold tabular-nums text-foreground">
-                        {formatQuantity(item.quantity_on_hand)}{" "}
-                        <span className="text-xs font-normal text-muted-foreground">{item.unit}</span>
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Reorder at {formatQuantity(item.reorder_point)}
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-                      <Wrench className="size-4" aria-hidden="true" />
-                      Service
-                    </div>
-                  )}
-                  <div className="col-span-2 flex justify-end sm:col-span-1">
+                  <div className="flex shrink-0 items-center gap-2">
+                    {item.item_type === "product" ? (
+                      <span className="text-xs font-semibold tabular-nums text-foreground">
+                        {formatQuantity(item.quantity_on_hand)} {item.unit}
+                      </span>
+                    ) : null}
                     <StockBadge status={status} />
                   </div>
                 </div>
@@ -378,9 +330,10 @@ function SupplierDetails({
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 }
+
 
 function ContactLink({
   href,
