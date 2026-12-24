@@ -97,7 +97,7 @@ function AdminPage() {
   const [units, setUnits] = useState<UnitRow[]>([]);
   const [transactions, setTransactions] = useState<TransactionRow[]>([]);
   const [admins, setAdmins] = useState<AdminMember[]>([]);
-  const [activeTab, setActiveTab] = useState<AdminSection>("suppliers");
+  const [activeTab, setActiveTab] = useState<AdminSection | null>(null);
 
   // Category form
   const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
@@ -218,16 +218,6 @@ function AdminPage() {
 
       if (!active) return;
       setAccess(nextAccess);
-
-      const initialTab: AdminSection =
-        isSuperAdmin || permissions.has("suppliers.manage")
-          ? "suppliers"
-          : permissions.has("catalog.manage")
-            ? "catalog"
-            : permissions.has("inventory.read") || permissions.has("inventory.manage")
-              ? "stock"
-              : "admins";
-      setActiveTab(initialTab);
 
       if (isAdmin) {
         try {
@@ -593,7 +583,9 @@ function AdminPage() {
             icon={<Building2 className="size-5" aria-hidden="true" />}
             label="Suppliers"
             subtitle="Vendors & contacts"
-            onClick={() => setActiveTab("suppliers")}
+            onClick={() =>
+              setActiveTab((current) => (current === "suppliers" ? null : "suppliers"))
+            }
           />
         )}
         {canManageCatalog && (
@@ -604,7 +596,7 @@ function AdminPage() {
             icon={<Package className="size-5" aria-hidden="true" />}
             label="Products & Services"
             subtitle="Catalog items"
-            onClick={() => setActiveTab("catalog")}
+            onClick={() => setActiveTab((current) => (current === "catalog" ? null : "catalog"))}
           />
         )}
         {canManageCatalog && (
@@ -615,7 +607,9 @@ function AdminPage() {
             icon={<Tags className="size-5" aria-hidden="true" />}
             label="Categories & Units"
             subtitle={`${categories.length} cat · ${units.length} unit`}
-            onClick={() => setActiveTab("taxonomy")}
+            onClick={() =>
+              setActiveTab((current) => (current === "taxonomy" ? null : "taxonomy"))
+            }
           />
         )}
         {(canReadInventory || canManageInventory) && (
@@ -626,7 +620,7 @@ function AdminPage() {
             icon={<ArrowLeftRight className="size-5" aria-hidden="true" />}
             label="Stock & History"
             subtitle="Movements ledger"
-            onClick={() => setActiveTab("stock")}
+            onClick={() => setActiveTab((current) => (current === "stock" ? null : "stock"))}
           />
         )}
         {access.isSuperAdmin && (
@@ -637,16 +631,23 @@ function AdminPage() {
             icon={<ShieldCheck className="size-5" aria-hidden="true" />}
             label="Administrators"
             subtitle="Roles & access"
-            onClick={() => setActiveTab("admins")}
+            onClick={() => setActiveTab((current) => (current === "admins" ? null : "admins"))}
           />
         )}
       </div>
 
-      <Tabs
-        value={activeTab}
-        onValueChange={(value) => setActiveTab(value as AdminSection)}
-        className="mt-6 space-y-6"
-      >
+      {activeTab !== null && (
+        <section className="mt-6 space-y-4" aria-label="Selected administration section">
+          <div className="flex justify-end">
+            <Button type="button" variant="outline" onClick={() => setActiveTab(null)}>
+              Close details
+            </Button>
+          </div>
+          <Tabs
+            value={activeTab}
+            onValueChange={(value) => setActiveTab(value as AdminSection)}
+            className="space-y-6"
+          >
         {canManageSuppliers && (
           <TabsContent value="suppliers" className="space-y-6">
             <form
@@ -1328,7 +1329,9 @@ function AdminPage() {
             </div>
           </TabsContent>
         )}
-      </Tabs>
+          </Tabs>
+        </section>
+      )}
     </main>
   );
 }
