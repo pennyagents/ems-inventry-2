@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Building2,
+  ChevronDown,
   ChevronRight,
   Layers,
   Mail,
@@ -14,6 +15,7 @@ import {
   Wrench,
 } from "lucide-react";
 
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,6 +25,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+
 import { Input } from "@/components/ui/input";
 import { supplierDirectoryQueryOptions } from "@/lib/supplier-queries";
 import { getStockStatus } from "@/lib/inventory";
@@ -55,8 +58,8 @@ function SupplierDirectory() {
   const { data: suppliers } = useSuspenseQuery(supplierDirectoryQueryOptions());
   const [search, setSearch] = useState("");
  const [expandedId, setExpandedId] = useState<string | null>(null);
+const [selectedGradient, setSelectedGradient] = useState<string>(CARD_GRADIENTS[0]);
 
-  const [selectedGradient, setSelectedGradient] = useState<string>(CARD_GRADIENTS[0]);
 
   const searchTerm = search.trim().toLocaleLowerCase();
   const visibleSuppliers = suppliers.filter((supplier) => {
@@ -155,15 +158,16 @@ function SupplierDirectory() {
       )}
 
       <Dialog
-        open={selectedSupplier !== null}
-        onOpenChange={(open) => !open && setSelectedSupplier(null)}
-      >
-        <DialogContent className="max-h-[85vh] w-full max-w-2xl overflow-y-auto p-0">
-          {selectedSupplier ? (
-            <SupplierDetails supplier={selectedSupplier} gradient={selectedGradient} />
-          ) : null}
-        </DialogContent>
-      </Dialog>
+  open={selectedSupplier !== null}
+  onOpenChange={(open) => !open && setSelectedSupplier(null)}
+>
+  <DialogContent className="max-h-[85vh] w-full max-w-2xl overflow-y-auto p-0">
+    {selectedSupplier ? (
+      <SupplierDetails supplier={selectedSupplier} gradient={selectedGradient} />
+    ) : null}
+  </DialogContent>
+</Dialog>
+
     </main>
   );
 }
