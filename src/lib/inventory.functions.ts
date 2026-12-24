@@ -15,16 +15,15 @@ export const adjustInventory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => inventoryAdjustmentSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const { data: role, error: roleError } = await context.supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", context.userId)
-      .eq("role", "admin")
-      .maybeSingle();
+       const { data: canManageStock, error: roleError } = await context.supabase.rpc(
+      "has_admin_permission",
+      { _permission_key: "inventory.manage" },
+    );
 
-    if (roleError || role?.role !== "admin") {
-      throw new Error("Only the super administrator can change stock.");
+    if (roleError || canManageStock !== true) {
+      throw new Error("You do not have permission to change stock.");
     }
+
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const rpcArguments = {
