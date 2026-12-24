@@ -785,22 +785,48 @@ function AdminPage() {
                   onChange={(e) => setItemSku(e.target.value)}
                 />
               </div>
-              <div className="space-y-1.5">
+                           <div>
                 <Label htmlFor="item-category">Category</Label>
-                <Input
+                <select
                   id="item-category"
+                  className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                   value={itemCategory}
-                  onChange={(e) => setItemCategory(e.target.value)}
-                />
+                  onChange={(e) => setItemCategory(e.currentTarget.value)}
+                >
+                  <option value="">Select category</option>
+                  {categories
+                    .filter((cat) => cat.is_active || cat.name === itemCategory)
+                    .map((cat) => (
+                      <option key={cat.id} value={cat.name}>
+                        {cat.name}
+                      </option>
+                    ))}
+                </select>
               </div>
-              <div className="space-y-1.5">
+
+              <div>
                 <Label htmlFor="item-unit">Unit</Label>
-                <Input
+                <select
                   id="item-unit"
+                  required
+                  className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                   value={itemUnit}
-                  onChange={(e) => setItemUnit(e.target.value)}
-                />
+                  onChange={(e) => setItemUnit(e.currentTarget.value)}
+                >
+                  <option value="">Select unit</option>
+                  {units
+                    .filter((unit) => unit.is_active || (unit.symbol || unit.name) === itemUnit)
+                    .map((unit) => {
+                      const val = unit.symbol || unit.name;
+                      return (
+                        <option key={unit.id} value={val}>
+                          {unit.name} ({val})
+                        </option>
+                      );
+                    })}
+                </select>
               </div>
+
               {itemType === "product" && (
                 <div className="space-y-1.5">
                   <Label htmlFor="item-reorder">Reorder point</Label>
