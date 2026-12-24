@@ -162,14 +162,19 @@ function AdminPage() {
   const canManageInventory =
     Boolean(access?.isSuperAdmin) || Boolean(access?.permissions.has("inventory.manage"));
 
-  const loadData = useCallback(async (nextAccess: AdminAccess) => {
-    const [supplierRes, itemRes] = await Promise.all([
+   const loadData = useCallback(async (nextAccess: AdminAccess) => {
+    const [supplierRes, itemRes, categoryRes, unitRes] = await Promise.all([
       supabase.from("suppliers").select("*").order("name"),
       supabase.from("catalog_items").select("*").order("name"),
+      supabase.from("categories").select("*").order("name"),
+      supabase.from("units").select("*").order("name"),
     ]);
 
     if (supplierRes.data) setSuppliers(supplierRes.data);
     if (itemRes.data) setItems(itemRes.data);
+    if (categoryRes.data) setCategories(categoryRes.data);
+    if (unitRes.data) setUnits(unitRes.data);
+
 
     if (nextAccess.isSuperAdmin || nextAccess.permissions.has("inventory.read")) {
       const txRes = await supabase
@@ -216,7 +221,18 @@ function AdminPage() {
       const nextAccess: AdminAccess = { isAdmin, isSuperAdmin, permissions };
 
       if (!active) return;
-      setAccess(nextAccess);
+          setAccess(nextAccess);
+
+      const initialTab: AdminSection =
+        isSuperAdmin || permissions.has("suppliers.manage")
+          ? "suppliers"
+          : permissions.has("catalog.manage")
+            ? "catalog"
+            : permissions.has("inventory.read") || permissions.has("inventory.manage")
+              ? "stock"
+              : "admins";
+      setActiveTab(initialTab);
+
 
       if (isAdmin) {
         try {
