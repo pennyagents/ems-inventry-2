@@ -136,22 +136,22 @@ function SupplierDirectory() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 py-6 md:grid-cols-2 xl:grid-cols-3">
-          {visibleSuppliers.map((supplier, index) => {
-            const gradient = CARD_GRADIENTS[index % CARD_GRADIENTS.length] ?? CARD_GRADIENTS[0];
-            return (
-              <SupplierCard
-                key={supplier.id}
-                supplier={supplier}
-                gradient={gradient}
-                onOpen={() => {
-                  setSelectedGradient(gradient);
-                  setSelectedSupplier(supplier);
-                }}
-              />
-            );
-          })}
-        </div>
+       <div className="grid grid-cols-1 items-start gap-4 py-6 md:grid-cols-2 xl:grid-cols-3">
+  {visibleSuppliers.map((supplier, index) => {
+    const gradient = CARD_GRADIENTS[index % CARD_GRADIENTS.length] ?? CARD_GRADIENTS[0];
+    const isExpanded = expandedId === supplier.id;
+    return (
+      <SupplierCard
+        key={supplier.id}
+        supplier={supplier}
+        gradient={gradient}
+        expanded={isExpanded}
+        onToggle={() => setExpandedId((current) => (current === supplier.id ? null : supplier.id))}
+      />
+    );
+  })}
+</div>
+
       )}
 
       <Dialog
