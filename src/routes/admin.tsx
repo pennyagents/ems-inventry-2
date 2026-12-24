@@ -253,6 +253,77 @@ function AdminPage() {
     await queryClient.invalidateQueries({ queryKey: ["supplier-directory"] });
   }
 
+  function resetCategoryForm() {
+    setEditingCategoryId(null);
+    setCategoryName("");
+    setCategoryDescription("");
+    setCategoryActive(true);
+  }
+
+  function startEditCategory(category: CategoryRow) {
+    setEditingCategoryId(category.id);
+    setCategoryName(category.name);
+    setCategoryDescription(category.description ?? "");
+    setCategoryActive(category.is_active);
+  }
+
+  async function handleSaveCategory(event: React.FormEvent) {
+    event.preventDefault();
+    setNotice(null);
+    const payload = {
+      name: categoryName.trim(),
+      description: categoryDescription.trim() || null,
+      is_active: categoryActive,
+    };
+    const { error } = editingCategoryId
+      ? await supabase.from("categories").update(payload).eq("id", editingCategoryId)
+      : await supabase.from("categories").insert(payload);
+
+    if (error) {
+      setNotice({ kind: "error", text: error.message });
+      return;
+    }
+    resetCategoryForm();
+    await refresh();
+    setNotice({ kind: "ok", text: editingCategoryId ? "Category updated." : "Category created." });
+  }
+
+  function resetUnitForm() {
+    setEditingUnitId(null);
+    setUnitName("");
+    setUnitSymbol("");
+    setUnitActive(true);
+  }
+
+  function startEditUnit(unit: UnitRow) {
+    setEditingUnitId(unit.id);
+    setUnitName(unit.name);
+    setUnitSymbol(unit.symbol ?? "");
+    setUnitActive(unit.is_active);
+  }
+
+  async function handleSaveUnit(event: React.FormEvent) {
+    event.preventDefault();
+    setNotice(null);
+    const payload = {
+      name: unitName.trim(),
+      symbol: unitSymbol.trim() || null,
+      is_active: unitActive,
+    };
+    const { error } = editingUnitId
+      ? await supabase.from("units").update(payload).eq("id", editingUnitId)
+      : await supabase.from("units").insert(payload);
+
+    if (error) {
+      setNotice({ kind: "error", text: error.message });
+      return;
+    }
+    resetUnitForm();
+    await refresh();
+    setNotice({ kind: "ok", text: editingUnitId ? "Unit updated." : "Unit created." });
+  }
+
+  
   function resetSupplierForm() {
     setEditingSupplierId(null);
     setSupplierName("");
