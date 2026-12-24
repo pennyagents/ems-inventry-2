@@ -1,13 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import {
   ArrowLeftRight,
   Building2,
@@ -16,23 +9,12 @@ import {
   Tags,
 } from "lucide-react";
 
-type CategoryRow = {
-  id: string;
-  name: string;
-  description: string | null;
-  is_active: boolean;
-};
-
-type UnitRow = {
-  id: string;
-  name: string;
-  symbol: string | null;
-  is_active: boolean;
-};
-
-type AdminSection = "suppliers" | "catalog" | "taxonomy" | "stock" | "admins";
-
-
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import {
   Table,
   TableBody,
@@ -41,7 +23,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -60,6 +42,22 @@ type SupplierRow = Tables<"suppliers">;
 type CatalogItemRow = Tables<"catalog_items">;
 type TransactionRow = Tables<"inventory_transactions">;
 type MovementType = "received" | "issued" | "adjustment";
+
+type CategoryRow = {
+  id: string;
+  name: string;
+  description: string | null;
+  is_active: boolean;
+};
+
+type UnitRow = {
+  id: string;
+  name: string;
+  symbol: string | null;
+  is_active: boolean;
+};
+
+type AdminSection = "suppliers" | "catalog" | "taxonomy" | "stock" | "admins";
 
 type AdminAccess = {
   isAdmin: boolean;
@@ -95,11 +93,11 @@ function AdminPage() {
 
   const [suppliers, setSuppliers] = useState<SupplierRow[]>([]);
   const [items, setItems] = useState<CatalogItemRow[]>([]);
+  const [categories, setCategories] = useState<CategoryRow[]>([]);
+  const [units, setUnits] = useState<UnitRow[]>([]);
   const [transactions, setTransactions] = useState<TransactionRow[]>([]);
   const [admins, setAdmins] = useState<AdminMember[]>([]);
   const [activeTab, setActiveTab] = useState<AdminSection>("suppliers");
-  const [categories, setCategories] = useState<CategoryRow[]>([]);
-  const [units, setUnits] = useState<UnitRow[]>([]);
 
   // Category form
   const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
@@ -113,7 +111,6 @@ function AdminPage() {
   const [unitSymbol, setUnitSymbol] = useState("");
   const [unitActive, setUnitActive] = useState(true);
 
-  
   // Supplier form
   const [editingSupplierId, setEditingSupplierId] = useState<string | null>(null);
   const [supplierName, setSupplierName] = useState("");
@@ -162,7 +159,7 @@ function AdminPage() {
   const canManageInventory =
     Boolean(access?.isSuperAdmin) || Boolean(access?.permissions.has("inventory.manage"));
 
-   const loadData = useCallback(async (nextAccess: AdminAccess) => {
+  const loadData = useCallback(async (nextAccess: AdminAccess) => {
     const [supplierRes, itemRes, categoryRes, unitRes] = await Promise.all([
       supabase.from("suppliers").select("*").order("name"),
       supabase.from("catalog_items").select("*").order("name"),
@@ -174,7 +171,6 @@ function AdminPage() {
     if (itemRes.data) setItems(itemRes.data);
     if (categoryRes.data) setCategories(categoryRes.data);
     if (unitRes.data) setUnits(unitRes.data);
-
 
     if (nextAccess.isSuperAdmin || nextAccess.permissions.has("inventory.read")) {
       const txRes = await supabase
@@ -221,7 +217,7 @@ function AdminPage() {
       const nextAccess: AdminAccess = { isAdmin, isSuperAdmin, permissions };
 
       if (!active) return;
-          setAccess(nextAccess);
+      setAccess(nextAccess);
 
       const initialTab: AdminSection =
         isSuperAdmin || permissions.has("suppliers.manage")
@@ -232,7 +228,6 @@ function AdminPage() {
               ? "stock"
               : "admins";
       setActiveTab(initialTab);
-
 
       if (isAdmin) {
         try {
@@ -339,7 +334,6 @@ function AdminPage() {
     setNotice({ kind: "ok", text: editingUnitId ? "Unit updated." : "Unit created." });
   }
 
-  
   function resetSupplierForm() {
     setEditingSupplierId(null);
     setSupplierName("");
@@ -564,14 +558,6 @@ function AdminPage() {
     );
   }
 
-  const defaultTab = canManageSuppliers
-    ? "suppliers"
-    : canManageCatalog
-      ? "catalog"
-      : canReadInventory || canManageInventory
-        ? "stock"
-        : "admins";
-
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -598,16 +584,69 @@ function AdminPage() {
         </div>
       )}
 
-      <Tabs defaultValue={defaultTab} className="mt-6 space-y-6">
-        <TabsList className="flex-wrap">
-          {canManageSuppliers && <TabsTrigger value="suppliers">Suppliers</TabsTrigger>}
-          {canManageCatalog && <TabsTrigger value="catalog">Products & Services</TabsTrigger>}
-          {(canReadInventory || canManageInventory) && (
-            <TabsTrigger value="stock">Stock & History</TabsTrigger>
-          )}
-          {access.isSuperAdmin && <TabsTrigger value="admins">Administrators</TabsTrigger>}
-        </TabsList>
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {canManageSuppliers && (
+          <AdminSectionCard
+            active={activeTab === "suppliers"}
+            count={suppliers.length}
+            gradient="from-tone-emerald to-tone-emerald-end"
+            icon={<Building2 className="size-5" aria-hidden="true" />}
+            label="Suppliers"
+            subtitle="Vendors & contacts"
+            onClick={() => setActiveTab("suppliers")}
+          />
+        )}
+        {canManageCatalog && (
+          <AdminSectionCard
+            active={activeTab === "catalog"}
+            count={items.length}
+            gradient="from-tone-sky to-tone-sky-end"
+            icon={<Package className="size-5" aria-hidden="true" />}
+            label="Products & Services"
+            subtitle="Catalog items"
+            onClick={() => setActiveTab("catalog")}
+          />
+        )}
+        {canManageCatalog && (
+          <AdminSectionCard
+            active={activeTab === "taxonomy"}
+            count={categories.length + units.length}
+            gradient="from-tone-violet to-tone-violet-end"
+            icon={<Tags className="size-5" aria-hidden="true" />}
+            label="Categories & Units"
+            subtitle={`${categories.length} cat · ${units.length} unit`}
+            onClick={() => setActiveTab("taxonomy")}
+          />
+        )}
+        {(canReadInventory || canManageInventory) && (
+          <AdminSectionCard
+            active={activeTab === "stock"}
+            count={transactions.length}
+            gradient="from-tone-amber to-tone-amber-end"
+            icon={<ArrowLeftRight className="size-5" aria-hidden="true" />}
+            label="Stock & History"
+            subtitle="Movements ledger"
+            onClick={() => setActiveTab("stock")}
+          />
+        )}
+        {access.isSuperAdmin && (
+          <AdminSectionCard
+            active={activeTab === "admins"}
+            count={admins.length}
+            gradient="from-tone-rose to-tone-rose-end"
+            icon={<ShieldCheck className="size-5" aria-hidden="true" />}
+            label="Administrators"
+            subtitle="Roles & access"
+            onClick={() => setActiveTab("admins")}
+          />
+        )}
+      </div>
 
+      <Tabs
+        value={activeTab}
+        onValueChange={(value) => setActiveTab(value as AdminSection)}
+        className="mt-6 space-y-6"
+      >
         {canManageSuppliers && (
           <TabsContent value="suppliers" className="space-y-6">
             <form
@@ -801,11 +840,11 @@ function AdminPage() {
                   onChange={(e) => setItemSku(e.target.value)}
                 />
               </div>
-                           <div>
+              <div className="space-y-1.5">
                 <Label htmlFor="item-category">Category</Label>
                 <select
                   id="item-category"
-                  className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                   value={itemCategory}
                   onChange={(e) => setItemCategory(e.currentTarget.value)}
                 >
@@ -819,13 +858,12 @@ function AdminPage() {
                     ))}
                 </select>
               </div>
-
-              <div>
-                <Label htmlFor="item-unit">Unit</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="item-unit">Unit *</Label>
                 <select
                   id="item-unit"
                   required
-                  className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                   value={itemUnit}
                   onChange={(e) => setItemUnit(e.currentTarget.value)}
                 >
@@ -940,134 +978,143 @@ function AdminPage() {
           </TabsContent>
         )}
 
-                <TabsContent value="taxonomy" className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {/* Categories */}
-          <div className="rounded-2xl border bg-card p-5 shadow-sm">
-            <h2 className="text-lg font-semibold">
-              {editingCategoryId ? "Edit Category" : "Create Category"}
-            </h2>
-            <form onSubmit={handleSaveCategory} className="mt-4 space-y-3">
-              <div>
-                <Label htmlFor="cat-name">Category name</Label>
-                <Input
-                  id="cat-name"
-                  required
-                  value={categoryName}
-                  onChange={(e) => setCategoryName(e.currentTarget.value)}
-                  placeholder="e.g. Packaging"
-                />
-              </div>
-              <div>
-                <Label htmlFor="cat-desc">Description</Label>
-                <Textarea
-                  id="cat-desc"
-                  value={categoryDescription}
-                  onChange={(e) => setCategoryDescription(e.currentTarget.value)}
-                  placeholder="Optional description"
-                />
-              </div>
-              <div className="flex items-center gap-2">
-                <Switch
-                  id="cat-active"
-                  checked={categoryActive}
-                  onCheckedChange={setCategoryActive}
-                />
-                <Label htmlFor="cat-active">Active</Label>
-              </div>
-              <div className="flex gap-2">
-                <Button type="submit">
-                  {editingCategoryId ? "Update category" : "Create category"}
-                </Button>
-                {editingCategoryId ? (
-                  <Button type="button" variant="outline" onClick={resetCategoryForm}>
-                    Cancel
-                  </Button>
-                ) : null}
-              </div>
-            </form>
-
-            <div className="mt-5 divide-y border-t">
-              {categories.map((cat) => (
-                <div key={cat.id} className="flex items-center justify-between gap-2 py-2.5">
-                  <div>
-                    <p className="text-sm font-medium">{cat.name}</p>
-                    {cat.description ? (
-                      <p className="text-xs text-muted-foreground">{cat.description}</p>
-                    ) : null}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant={cat.is_active ? "default" : "secondary"}>
-                      {cat.is_active ? "Active" : "Hidden"}
-                    </Badge>
-                    <Button size="sm" variant="outline" onClick={() => startEditCategory(cat)}>
-                      Edit
-                    </Button>
-                  </div>
+        {canManageCatalog && (
+          <TabsContent value="taxonomy" className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {/* Categories */}
+            <div className="rounded-2xl border bg-card p-5 shadow-sm">
+              <h2 className="text-lg font-semibold">
+                {editingCategoryId ? "Edit Category" : "Create Category"}
+              </h2>
+              <form onSubmit={handleSaveCategory} className="mt-4 space-y-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="cat-name">Category name *</Label>
+                  <Input
+                    id="cat-name"
+                    required
+                    value={categoryName}
+                    onChange={(e) => setCategoryName(e.currentTarget.value)}
+                    placeholder="e.g. Packaging"
+                  />
                 </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Units */}
-          <div className="rounded-2xl border bg-card p-5 shadow-sm">
-            <h2 className="text-lg font-semibold">
-              {editingUnitId ? "Edit Unit" : "Create Unit"}
-            </h2>
-            <form onSubmit={handleSaveUnit} className="mt-4 space-y-3">
-              <div>
-                <Label htmlFor="unit-name">Unit name</Label>
-                <Input
-                  id="unit-name"
-                  required
-                  value={unitName}
-                  onChange={(e) => setUnitName(e.currentTarget.value)}
-                  placeholder="e.g. box, piece, hour"
-                />
-              </div>
-              <div>
-                <Label htmlFor="unit-symbol">Short symbol</Label>
-                <Input
-                  id="unit-symbol"
-                  value={unitSymbol}
-                  onChange={(e) => setUnitSymbol(e.currentTarget.value)}
-                  placeholder="e.g. pcs, kg, hr"
-                />
-              </div>
-              <div className="flex items-center gap-2">
-                <Switch id="unit-active" checked={unitActive} onCheckedChange={setUnitActive} />
-                <Label htmlFor="unit-active">Active</Label>
-              </div>
-              <div className="flex gap-2">
-                <Button type="submit">{editingUnitId ? "Update unit" : "Create unit"}</Button>
-                {editingUnitId ? (
-                  <Button type="button" variant="outline" onClick={resetUnitForm}>
-                    Cancel
-                  </Button>
-                ) : null}
-              </div>
-            </form>
-
-            <div className="mt-5 divide-y border-t">
-              {units.map((unit) => (
-                <div key={unit.id} className="flex items-center justify-between gap-2 py-2.5">
-                  <div>
-                    <p className="text-sm font-medium">{unit.name}</p>
-                    <p className="text-xs text-muted-foreground">{unit.symbol || unit.name}</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant={unit.is_active ? "default" : "secondary"}>
-                      {unit.is_active ? "Active" : "Hidden"}
-                    </Badge>
-                    <Button size="sm" variant="outline" onClick={() => startEditUnit(unit)}>
-                      Edit
-                    </Button>
-                  </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="cat-desc">Description</Label>
+                  <Textarea
+                    id="cat-desc"
+                    value={categoryDescription}
+                    onChange={(e) => setCategoryDescription(e.currentTarget.value)}
+                    placeholder="Optional description"
+                  />
                 </div>
-              ))}
-            </div>
-          </div>
-        </TabsContent>
+                <div className="flex items-center gap-2">
+                  <Switch
+                    id="cat-active"
+                    checked={categoryActive}
+                    onCheckedChange={setCategoryActive}
+                  />
+                  <Label htmlFor="cat-active">Active</Label>
+                </div>
+                <div className="flex gap-2">
+                  <Button type="submit">
+                    {editingCategoryId ? "Update category" : "Create category"}
+                  </Button>
+                  {editingCategoryId ? (
+                    <Button type="button" variant="outline" onClick={resetCategoryForm}>
+                      Cancel
+                    </Button>
+                  ) : null}
+                </div>
+              </form>
 
+              <div className="mt-5 divide-y border-t">
+                {categories.length === 0 ? (
+                  <p className="py-4 text-sm text-muted-foreground">No categories yet.</p>
+                ) : (
+                  categories.map((cat) => (
+                    <div key={cat.id} className="flex items-center justify-between gap-2 py-2.5">
+                      <div>
+                        <p className="text-sm font-medium">{cat.name}</p>
+                        {cat.description ? (
+                          <p className="text-xs text-muted-foreground">{cat.description}</p>
+                        ) : null}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge variant={cat.is_active ? "default" : "secondary"}>
+                          {cat.is_active ? "Active" : "Hidden"}
+                        </Badge>
+                        <Button size="sm" variant="outline" onClick={() => startEditCategory(cat)}>
+                          Edit
+                        </Button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+
+            {/* Units */}
+            <div className="rounded-2xl border bg-card p-5 shadow-sm">
+              <h2 className="text-lg font-semibold">
+                {editingUnitId ? "Edit Unit" : "Create Unit"}
+              </h2>
+              <form onSubmit={handleSaveUnit} className="mt-4 space-y-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="unit-name">Unit name *</Label>
+                  <Input
+                    id="unit-name"
+                    required
+                    value={unitName}
+                    onChange={(e) => setUnitName(e.currentTarget.value)}
+                    placeholder="e.g. box, piece, hour"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="unit-symbol">Short symbol</Label>
+                  <Input
+                    id="unit-symbol"
+                    value={unitSymbol}
+                    onChange={(e) => setUnitSymbol(e.currentTarget.value)}
+                    placeholder="e.g. pcs, kg, hr"
+                  />
+                </div>
+                <div className="flex items-center gap-2">
+                  <Switch id="unit-active" checked={unitActive} onCheckedChange={setUnitActive} />
+                  <Label htmlFor="unit-active">Active</Label>
+                </div>
+                <div className="flex gap-2">
+                  <Button type="submit">{editingUnitId ? "Update unit" : "Create unit"}</Button>
+                  {editingUnitId ? (
+                    <Button type="button" variant="outline" onClick={resetUnitForm}>
+                      Cancel
+                    </Button>
+                  ) : null}
+                </div>
+              </form>
+
+              <div className="mt-5 divide-y border-t">
+                {units.length === 0 ? (
+                  <p className="py-4 text-sm text-muted-foreground">No units yet.</p>
+                ) : (
+                  units.map((unit) => (
+                    <div key={unit.id} className="flex items-center justify-between gap-2 py-2.5">
+                      <div>
+                        <p className="text-sm font-medium">{unit.name}</p>
+                        <p className="text-xs text-muted-foreground">{unit.symbol || unit.name}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge variant={unit.is_active ? "default" : "secondary"}>
+                          {unit.is_active ? "Active" : "Hidden"}
+                        </Badge>
+                        <Button size="sm" variant="outline" onClick={() => startEditUnit(unit)}>
+                          Edit
+                        </Button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </TabsContent>
+        )}
 
         {(canReadInventory || canManageInventory) && (
           <TabsContent value="stock" className="space-y-6">
@@ -1283,5 +1330,45 @@ function AdminPage() {
         )}
       </Tabs>
     </main>
+  );
+}
+
+function AdminSectionCard({
+  active,
+  count,
+  gradient,
+  icon,
+  label,
+  subtitle,
+  onClick,
+}: {
+  active: boolean;
+  count: number;
+  gradient: string;
+  icon: React.ReactNode;
+  label: string;
+  subtitle: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`group rounded-2xl bg-gradient-to-br ${gradient} p-4 text-left text-primary-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${
+        active
+          ? "ring-2 ring-foreground/80 ring-offset-2 ring-offset-background"
+          : "opacity-90 hover:opacity-100"
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex size-9 items-center justify-center rounded-xl bg-primary-foreground/20 backdrop-blur-sm">
+          {icon}
+        </span>
+        <span className="text-2xl font-bold tabular-nums">{count}</span>
+      </div>
+      <p className="mt-3 text-sm font-semibold">{label}</p>
+      <p className="text-xs opacity-85">{subtitle}</p>
+    </button>
   );
 }
