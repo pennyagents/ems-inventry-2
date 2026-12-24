@@ -30,6 +30,17 @@
  */
 
 @theme inline {
+    --color-tone-emerald: var(--tone-emerald);
+  --color-tone-emerald-end: var(--tone-emerald-end);
+  --color-tone-sky: var(--tone-sky);
+  --color-tone-sky-end: var(--tone-sky-end);
+  --color-tone-amber: var(--tone-amber);
+  --color-tone-amber-end: var(--tone-amber-end);
+  --color-tone-violet: var(--tone-violet);
+  --color-tone-violet-end: var(--tone-violet-end);
+  --color-tone-rose: var(--tone-rose);
+  --color-tone-rose-end: var(--tone-rose-end);
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -79,6 +90,17 @@
 }
 
 :root {
+    --tone-emerald: oklch(0.56 0.15 162);
+  --tone-emerald-end: oklch(0.46 0.13 185);
+  --tone-sky: oklch(0.58 0.15 245);
+  --tone-sky-end: oklch(0.48 0.17 268);
+  --tone-amber: oklch(0.68 0.16 70);
+  --tone-amber-end: oklch(0.58 0.18 42);
+  --tone-violet: oklch(0.56 0.18 295);
+  --tone-violet-end: oklch(0.47 0.19 322);
+  --tone-rose: oklch(0.58 0.18 12);
+  --tone-rose-end: oklch(0.49 0.19 350);
+
   --radius: 0.625rem;
   --background: oklch(0.985 0.006 145);
   --foreground: oklch(0.235 0.025 250);
@@ -121,6 +143,17 @@
 }
 
 .dark {
+    --tone-emerald: oklch(0.44 0.13 162);
+  --tone-emerald-end: oklch(0.36 0.11 185);
+  --tone-sky: oklch(0.45 0.14 245);
+  --tone-sky-end: oklch(0.38 0.15 268);
+  --tone-amber: oklch(0.52 0.14 70);
+  --tone-amber-end: oklch(0.44 0.15 42);
+  --tone-violet: oklch(0.45 0.15 295);
+  --tone-violet-end: oklch(0.37 0.16 322);
+  --tone-rose: oklch(0.46 0.15 12);
+  --tone-rose-end: oklch(0.38 0.16 350);
+
   color-scheme: dark;
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
