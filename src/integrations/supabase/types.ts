@@ -22,6 +22,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           granted_by?: string | null
@@ -54,6 +55,7 @@ export type Database = {
           unit: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string
@@ -106,6 +108,7 @@ export type Database = {
           reference_number: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -143,15 +146,16 @@ export type Database = {
           avatar_url: string | null
           created_at: string
           display_name: string | null
-          preferences: Json
+          preferences: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
           display_name?: string | null
-          preferences?: Json
+          preferences?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
@@ -159,7 +163,7 @@ export type Database = {
           avatar_url?: string | null
           created_at?: string
           display_name?: string | null
-          preferences?: Json
+          preferences?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -180,6 +184,7 @@ export type Database = {
           updated_at: string
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           category?: string | null
@@ -218,6 +223,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -254,7 +260,10 @@ export type Database = {
         Args: { _permission_key: string }
         Returns: boolean
       }
-      is_project_super_admin: { Args: never; Returns: boolean }
+      is_project_super_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       set_admin_access: {
         Args: {
           _grant_admin: boolean
