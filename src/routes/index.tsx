@@ -3,7 +3,6 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Building2,
-  ChevronDown,
   ChevronRight,
   Layers,
   Mail,
@@ -15,9 +14,15 @@ import {
   Wrench,
 } from "lucide-react";
 
-
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { supplierDirectoryQueryOptions } from "@/lib/supplier-queries";
 import { getStockStatus } from "@/lib/inventory";
@@ -49,8 +54,8 @@ export const Route = createFileRoute("/")({
 function SupplierDirectory() {
   const { data: suppliers } = useSuspenseQuery(supplierDirectoryQueryOptions());
   const [search, setSearch] = useState("");
-  const [expandedId, setExpandedId] = useState<string | null>(null);
-
+  const [selectedSupplier, setSelectedSupplier] = useState<PublicSupplier | null>(null);
+  const [selectedGradient, setSelectedGradient] = useState<string>(CARD_GRADIENTS[0]);
 
   const searchTerm = search.trim().toLocaleLowerCase();
   const visibleSuppliers = suppliers.filter((supplier) => {
@@ -94,7 +99,11 @@ function SupplierDirectory() {
         </p>
 
         <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <SummaryTile icon={<Building2 className="size-4" />} label="Suppliers" value={suppliers.length} />
+          <SummaryTile
+            icon={<Building2 className="size-4" />}
+            label="Suppliers"
+            value={suppliers.length}
+          />
           <SummaryTile icon={<Package className="size-4" />} label="Products" value={productCount} />
           <SummaryTile icon={<Wrench className="size-4" />} label="Services" value={serviceCount} />
           <SummaryTile icon={<Layers className="size-4" />} label="Low / Out" value={lowStockCount} />
@@ -126,28 +135,54 @@ function SupplierDirectory() {
             {search ? "No matching suppliers" : "No suppliers listed"}
           </h2>
           <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-            {search ? "Try a different supplier, product, or service name." : "Supplier listings will appear here."}
+            {search
+              ? "Try a different supplier, product, or service name."
+              : "Supplier listings will appear here."}
           </p>
         </div>
       ) : (
-       <div className="grid grid-cols-1 items-start gap-4 py-6 md:grid-cols-2 xl:grid-cols-3">
-  {visibleSuppliers.map((supplier, index) => {
-    const gradient = CARD_GRADIENTS[index % CARD_GRADIENTS.length] ?? CARD_GRADIENTS[0];
-    const isExpanded = expandedId === supplier.id;
-    return (
-      <SupplierCard
-        key={supplier.id}
-        supplier={supplier}
-        gradient={gradient}
-        expanded={isExpanded}
-        onToggle={() => setExpandedId((current) => (current === supplier.id ? null : supplier.id))}
-      />
-    );
-  })}
-</div>
-
+        <div className="grid grid-cols-1 gap-4 py-6 md:grid-cols-2 xl:grid-cols-3">
+          {visibleSuppliers.map((supplier, index) => {
+            const gradient = CARD_GRADIENTS[index % CARD_GRADIENTS.length] ?? CARD_GRADIENTS[0];
+            return (
+              <SupplierCard
+                key={supplier.id}
+                supplier={supplier}
+                gradient={gradient}
+                onOpen={() => {
+                  setSelectedSupplier(supplier);
+                  setSelectedGradient(gradient);
+                }}
+              />
+            );
+          })}
+        </div>
       )}
 
+      <Dialog
+        open={selectedSupplier !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelectedSupplier(null);
+        }}
+      >
+        <DialogContent className="max-h-[85vh] w-full max-w-2xl overflow-y-auto p-0">
+          {selectedSupplier ? (
+            <>
+              <DialogHeader
+                className={`rounded-t-lg bg-gradient-to-br ${selectedGradient} p-6 text-primary-foreground`}
+              >
+                <DialogTitle className="text-xl text-primary-foreground">
+                  {selectedSupplier.name}
+                </DialogTitle>
+                <DialogDescription className="text-primary-foreground/85">
+                  {selectedSupplier.category || "General supplier"}
+                </DialogDescription>
+              </DialogHeader>
+              <SupplierDetails supplier={selectedSupplier} />
+            </>
+          ) : null}
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }
@@ -175,22 +210,19 @@ function SummaryTile({
 function SupplierCard({
   supplier,
   gradient,
-  expanded,
-  onToggle,
+  onOpen,
 }: {
   supplier: PublicSupplier;
   gradient: string;
-  expanded: boolean;
-  onToggle: () => void;
+  onOpen: () => void;
 }) {
   return (
-    <div className="overflow-hidden rounded-xl border bg-card shadow-sm transition-shadow hover:shadow-md">
+    <div className="overflow-hidden rounded-xl border bg-card shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
       <div className={`h-1.5 w-full bg-gradient-to-r ${gradient}`} />
       <Button
-        aria-expanded={expanded}
-        aria-label={`${expanded ? "Collapse" : "Expand"} ${supplier.name} details`}
+        aria-label={`Open ${supplier.name} details`}
         className="flex h-auto w-full items-center justify-between gap-3 rounded-none p-4 text-left hover:bg-muted/40"
-        onClick={onToggle}
+        onClick={onOpen}
         type="button"
         variant="ghost"
       >
@@ -201,21 +233,16 @@ function SupplierCard({
             <Building2 className="size-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h2 className="truncate text-base font-semibold text-card-foreground">{supplier.name}</h2>
+            <h2 className="truncate text-base font-semibold text-card-foreground">
+              {supplier.name}
+            </h2>
             <p className="truncate text-sm text-muted-foreground">
               {supplier.category || "General supplier"}
             </p>
           </div>
         </div>
-        <ChevronDown
-          className={`size-4 shrink-0 text-muted-foreground transition-transform ${
-            expanded ? "rotate-180" : ""
-          }`}
-          aria-hidden="true"
-        />
+        <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       </Button>
-
-      {expanded ? <SupplierDetails supplier={supplier} /> : null}
     </div>
   );
 }
@@ -229,7 +256,7 @@ function SupplierDetails({ supplier }: { supplier: PublicSupplier }) {
   }).length;
 
   return (
-    <div className="border-t px-4 py-4">
+    <div className="px-6 pb-6 pt-4">
       <div className="grid grid-cols-3 gap-2 rounded-lg bg-muted/50 p-3 text-left">
         <div>
           <p className="text-base font-bold tabular-nums text-foreground">{productCount}</p>
@@ -251,7 +278,7 @@ function SupplierDetails({ supplier }: { supplier: PublicSupplier }) {
         </div>
       </div>
 
-      {(supplier.email || supplier.phone || supplier.address || supplier.website) ? (
+      {supplier.email || supplier.phone || supplier.address || supplier.website ? (
         <div className="mt-4 flex flex-wrap gap-3 text-sm text-muted-foreground">
           {supplier.email ? (
             <ContactLink href={`mailto:${supplier.email}`} icon={<Mail />} label={supplier.email} />
@@ -268,7 +295,11 @@ function SupplierDetails({ supplier }: { supplier: PublicSupplier }) {
           {supplier.website ? (
             <a
               className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
-              href={supplier.website.startsWith("http") ? supplier.website : `https://${supplier.website}`}
+              href={
+                supplier.website.startsWith("http")
+                  ? supplier.website
+                  : `https://${supplier.website}`
+              }
               target="_blank"
               rel="noreferrer"
             >
@@ -318,7 +349,6 @@ function SupplierDetails({ supplier }: { supplier: PublicSupplier }) {
   );
 }
 
-
 function ContactLink({
   href,
   icon,
@@ -329,7 +359,10 @@ function ContactLink({
   label: string;
 }) {
   return (
-    <a className="inline-flex max-w-full items-center gap-1.5 opacity-95 hover:underline" href={href}>
+    <a
+      className="inline-flex max-w-full items-center gap-1.5 opacity-95 hover:underline"
+      href={href}
+    >
       <span className="size-4 shrink-0 [&_svg]:size-4" aria-hidden="true">
         {icon}
       </span>
