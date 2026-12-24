@@ -898,6 +898,135 @@ function AdminPage() {
           </TabsContent>
         )}
 
+                <TabsContent value="taxonomy" className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          {/* Categories */}
+          <div className="rounded-2xl border bg-card p-5 shadow-sm">
+            <h2 className="text-lg font-semibold">
+              {editingCategoryId ? "Edit Category" : "Create Category"}
+            </h2>
+            <form onSubmit={handleSaveCategory} className="mt-4 space-y-3">
+              <div>
+                <Label htmlFor="cat-name">Category name</Label>
+                <Input
+                  id="cat-name"
+                  required
+                  value={categoryName}
+                  onChange={(e) => setCategoryName(e.currentTarget.value)}
+                  placeholder="e.g. Packaging"
+                />
+              </div>
+              <div>
+                <Label htmlFor="cat-desc">Description</Label>
+                <Textarea
+                  id="cat-desc"
+                  value={categoryDescription}
+                  onChange={(e) => setCategoryDescription(e.currentTarget.value)}
+                  placeholder="Optional description"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch
+                  id="cat-active"
+                  checked={categoryActive}
+                  onCheckedChange={setCategoryActive}
+                />
+                <Label htmlFor="cat-active">Active</Label>
+              </div>
+              <div className="flex gap-2">
+                <Button type="submit">
+                  {editingCategoryId ? "Update category" : "Create category"}
+                </Button>
+                {editingCategoryId ? (
+                  <Button type="button" variant="outline" onClick={resetCategoryForm}>
+                    Cancel
+                  </Button>
+                ) : null}
+              </div>
+            </form>
+
+            <div className="mt-5 divide-y border-t">
+              {categories.map((cat) => (
+                <div key={cat.id} className="flex items-center justify-between gap-2 py-2.5">
+                  <div>
+                    <p className="text-sm font-medium">{cat.name}</p>
+                    {cat.description ? (
+                      <p className="text-xs text-muted-foreground">{cat.description}</p>
+                    ) : null}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge variant={cat.is_active ? "default" : "secondary"}>
+                      {cat.is_active ? "Active" : "Hidden"}
+                    </Badge>
+                    <Button size="sm" variant="outline" onClick={() => startEditCategory(cat)}>
+                      Edit
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Units */}
+          <div className="rounded-2xl border bg-card p-5 shadow-sm">
+            <h2 className="text-lg font-semibold">
+              {editingUnitId ? "Edit Unit" : "Create Unit"}
+            </h2>
+            <form onSubmit={handleSaveUnit} className="mt-4 space-y-3">
+              <div>
+                <Label htmlFor="unit-name">Unit name</Label>
+                <Input
+                  id="unit-name"
+                  required
+                  value={unitName}
+                  onChange={(e) => setUnitName(e.currentTarget.value)}
+                  placeholder="e.g. box, piece, hour"
+                />
+              </div>
+              <div>
+                <Label htmlFor="unit-symbol">Short symbol</Label>
+                <Input
+                  id="unit-symbol"
+                  value={unitSymbol}
+                  onChange={(e) => setUnitSymbol(e.currentTarget.value)}
+                  placeholder="e.g. pcs, kg, hr"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch id="unit-active" checked={unitActive} onCheckedChange={setUnitActive} />
+                <Label htmlFor="unit-active">Active</Label>
+              </div>
+              <div className="flex gap-2">
+                <Button type="submit">{editingUnitId ? "Update unit" : "Create unit"}</Button>
+                {editingUnitId ? (
+                  <Button type="button" variant="outline" onClick={resetUnitForm}>
+                    Cancel
+                  </Button>
+                ) : null}
+              </div>
+            </form>
+
+            <div className="mt-5 divide-y border-t">
+              {units.map((unit) => (
+                <div key={unit.id} className="flex items-center justify-between gap-2 py-2.5">
+                  <div>
+                    <p className="text-sm font-medium">{unit.name}</p>
+                    <p className="text-xs text-muted-foreground">{unit.symbol || unit.name}</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge variant={unit.is_active ? "default" : "secondary"}>
+                      {unit.is_active ? "Active" : "Hidden"}
+                    </Badge>
+                    <Button size="sm" variant="outline" onClick={() => startEditUnit(unit)}>
+                      Edit
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </TabsContent>
+
+
         {(canReadInventory || canManageInventory) && (
           <TabsContent value="stock" className="space-y-6">
             {canManageInventory && (
