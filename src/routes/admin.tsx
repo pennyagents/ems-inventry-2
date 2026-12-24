@@ -9,6 +9,31 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import {
+  ArrowLeftRight,
+  Building2,
+  Package,
+  ShieldCheck,
+  Tags,
+} from "lucide-react";
+
+type CategoryRow = {
+  id: string;
+  name: string;
+  description: string | null;
+  is_active: boolean;
+};
+
+type UnitRow = {
+  id: string;
+  name: string;
+  symbol: string | null;
+  is_active: boolean;
+};
+
+type AdminSection = "suppliers" | "catalog" | "taxonomy" | "stock" | "admins";
+
+
+import {
   Table,
   TableBody,
   TableCell,
